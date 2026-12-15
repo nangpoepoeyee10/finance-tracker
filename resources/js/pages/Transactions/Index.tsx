@@ -29,6 +29,55 @@ interface TransactionsIndexProps {
     today: string;
 }
 
+interface TransactionFormData {
+    wallet_id: string;
+    category_id: string;
+    amount: string;
+    transacted_on: string;
+    note: string;
+}
+
+function transactionPayload({ category_id, ...data }: TransactionFormData) {
+    const [kind, categoryId = ''] = category_id.split(':');
+
+    return { ...data, kind, category_id: categoryId };
+}
+
+function TransactionCategorySelect({
+    categories,
+    transaction,
+}: {
+    categories: CategoryOption[];
+    transaction?: TransactionItem;
+}) {
+    const kind = transaction?.kind ?? 'expense';
+    const defaultValue = transaction?.categoryId == null ? kind : `${kind}:${transaction.categoryId}`;
+
+    return (
+        <label className="block text-xs font-medium text-zinc-700">
+            Category
+            <select
+                name="category_id"
+                defaultValue={defaultValue}
+                className="mt-1.5 block w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-base text-zinc-900 focus:border-zinc-900 focus:outline-none sm:py-2 sm:text-sm"
+            >
+                {(['expense', 'income'] as const).map((kind) => (
+                    <optgroup key={kind} label={kind === 'expense' ? 'Expense' : 'Income'}>
+                        <option value={kind}>Uncategorized {kind}</option>
+                        {categories
+                            .filter((category) => category.kind === kind)
+                            .map((category) => (
+                                <option key={category.id} value={`${kind}:${category.id}`}>
+                                    {category.name}
+                                </option>
+                            ))}
+                    </optgroup>
+                ))}
+            </select>
+        </label>
+    );
+}
+
 export default function TransactionsIndex({
     transactions,
     wallets,
@@ -37,9 +86,7 @@ export default function TransactionsIndex({
     today,
 }: TransactionsIndexProps) {
     const [creating, setCreating] = useState(false);
-    const [formKind, setFormKind] = useState<TransactionKind>('expense');
     const [editingTx, setEditingTx] = useState<TransactionItem | null>(null);
-    const [editKind, setEditKind] = useState<TransactionKind>('expense');
 
     const extraFilterCount = [
         filters.walletId,
@@ -59,9 +106,6 @@ export default function TransactionsIndex({
     );
     const [filterFrom, setFilterFrom] = useState<string>(filters.from ?? '');
     const [filterTo, setFilterTo] = useState<string>(filters.to ?? '');
-
-    const matchingCreateCategories = categories.filter((c) => c.kind === formKind);
-    const matchingEditCategories = categories.filter((c) => c.kind === editKind);
 
     const hasActiveFilters = Boolean(
         filters.search ||
@@ -122,11 +166,6 @@ export default function TransactionsIndex({
         setFilterFrom('');
         setFilterTo('');
         router.get('/transactions');
-    }
-
-    function openEdit(tx: TransactionItem) {
-        setEditingTx(tx);
-        setEditKind(tx.kind);
     }
 
     function handleDelete(tx: TransactionItem) {
@@ -356,7 +395,7 @@ export default function TransactionsIndex({
                                     <div className="flex shrink-0 items-center gap-3">
                                         <button
                                             type="button"
-                                            onClick={() => openEdit(tx)}
+                                            onClick={() => setEditingTx(tx)}
                                             className="cursor-pointer py-0.5 font-medium text-zinc-500 transition hover:text-zinc-900"
                                         >
                                             Edit
@@ -409,40 +448,13 @@ export default function TransactionsIndex({
                 <Form
                     action="/transactions"
                     method="post"
+                    transform={transactionPayload}
                     resetOnSuccess={['amount', 'note']}
                     onSuccess={() => setCreating(false)}
                     className="flex flex-col gap-4"
                 >
                     {({ errors, processing }) => (
                         <>
-                            <div>
-                                <input type="hidden" name="kind" value={formKind} />
-                                <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-zinc-100 p-1">
-                                    <button
-                                        type="button"
-                                        onClick={() => setFormKind('expense')}
-                                        className={`cursor-pointer rounded-lg py-2 text-xs font-semibold transition sm:py-1.5 ${
-                                            formKind === 'expense'
-                                                ? 'bg-white text-zinc-900 shadow-2xs'
-                                                : 'text-zinc-500 hover:text-zinc-900'
-                                        }`}
-                                    >
-                                        Expense
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => setFormKind('income')}
-                                        className={`cursor-pointer rounded-lg py-2 text-xs font-semibold transition sm:py-1.5 ${
-                                            formKind === 'income'
-                                                ? 'bg-white text-emerald-700 shadow-2xs'
-                                                : 'text-zinc-500 hover:text-zinc-900'
-                                        }`}
-                                    >
-                                        Income
-                                    </button>
-                                </div>
-                            </div>
-
                             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                 <div>
                                     <label className="block text-xs font-medium text-zinc-700">
@@ -461,24 +473,7 @@ export default function TransactionsIndex({
                                     </select>
                                 </div>
 
-                                <div>
-                                    <label className="block text-xs font-medium text-zinc-700">
-                                        Category
-                                    </label>
-                                    <select
-                                        name="category_id"
-                                        key={formKind}
-                                        defaultValue=""
-                                        className="mt-1.5 block w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-base text-zinc-900 focus:border-zinc-900 focus:outline-none sm:py-2 sm:text-sm"
-                                    >
-                                        <option value="">Uncategorized</option>
-                                        {matchingCreateCategories.map((c) => (
-                                            <option key={c.id} value={c.id}>
-                                                {c.name}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
+                                <TransactionCategorySelect categories={categories} />
                             </div>
 
                             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -568,39 +563,12 @@ export default function TransactionsIndex({
                     <Form
                         action={`/transactions/${editingTx.id}`}
                         method="put"
+                        transform={transactionPayload}
                         onSuccess={() => setEditingTx(null)}
                         className="flex flex-col gap-4"
                     >
                         {({ errors, processing }) => (
                             <>
-                                <div>
-                                    <input type="hidden" name="kind" value={editKind} />
-                                    <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-zinc-100 p-1">
-                                        <button
-                                            type="button"
-                                            onClick={() => setEditKind('expense')}
-                                            className={`cursor-pointer rounded-lg py-2 text-xs font-semibold transition sm:py-1.5 ${
-                                                editKind === 'expense'
-                                                    ? 'bg-white text-zinc-900 shadow-2xs'
-                                                    : 'text-zinc-500 hover:text-zinc-900'
-                                            }`}
-                                        >
-                                            Expense
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => setEditKind('income')}
-                                            className={`cursor-pointer rounded-lg py-2 text-xs font-semibold transition sm:py-1.5 ${
-                                                editKind === 'income'
-                                                    ? 'bg-white text-emerald-700 shadow-2xs'
-                                                    : 'text-zinc-500 hover:text-zinc-900'
-                                            }`}
-                                        >
-                                            Income
-                                        </button>
-                                    </div>
-                                </div>
-
                                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                     <div>
                                         <label className="block text-xs font-medium text-zinc-700">
@@ -619,28 +587,7 @@ export default function TransactionsIndex({
                                         </select>
                                     </div>
 
-                                    <div>
-                                        <label className="block text-xs font-medium text-zinc-700">
-                                            Category
-                                        </label>
-                                        <select
-                                            name="category_id"
-                                            key={editKind}
-                                            defaultValue={
-                                                editingTx.kind === editKind && editingTx.categoryId
-                                                    ? String(editingTx.categoryId)
-                                                    : ''
-                                            }
-                                            className="mt-1.5 block w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-base text-zinc-900 focus:border-zinc-900 focus:outline-none sm:py-2 sm:text-sm"
-                                        >
-                                            <option value="">Uncategorized</option>
-                                            {matchingEditCategories.map((c) => (
-                                                <option key={c.id} value={c.id}>
-                                                    {c.name}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </div>
+                                    <TransactionCategorySelect categories={categories} transaction={editingTx} />
                                 </div>
 
                                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
