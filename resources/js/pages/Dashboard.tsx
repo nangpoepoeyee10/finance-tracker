@@ -1,8 +1,8 @@
-import { Link, router, usePage } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 
 import AppLayout from '../layouts/AppLayout';
 import { formatMoney } from '../lib/format';
-import type { Currency, SharedProps, TransactionKind } from '../types';
+import type { Currency, TransactionKind } from '../types';
 
 interface CurrencySummary {
     currency: Currency;
@@ -59,258 +59,215 @@ function shiftMonth(monthStr: string, offset: number): string {
 export default function Dashboard({
     selectedMonth,
     walletsCount,
-    categoriesCount,
-    transactionsCount,
-    budgetsCount,
     currencySummaries,
     budgetSummaries,
     recentTransactions,
 }: DashboardProps) {
-    const { props } = usePage<SharedProps>();
-    const user = props.auth.user;
-
     function changeMonth(month: string) {
         if (/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
             router.get('/dashboard', { month }, { preserveState: true, replace: true });
         }
     }
 
-    const quickStats = [
-        { label: 'Wallets', value: walletsCount, href: '/wallets' },
-        { label: 'Categories', value: categoriesCount, href: '/categories' },
-        { label: 'Transactions', value: transactionsCount, href: '/transactions' },
-        {
-            label: 'Monthly Budgets',
-            value: budgetsCount,
-            href: `/budgets?month=${selectedMonth}`,
-        },
-    ];
-
     return (
-        <AppLayout title="Dashboard">
-            <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <AppLayout title="Overview">
+            <div className="mb-6 flex flex-col gap-3 sm:mb-7 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
-                        Welcome{user ? `, ${user.name}` : ''}
-                    </h1>
-                    <p className="mt-1 text-sm text-slate-600">
-                        Total balances by currency and monthly cashflow for {selectedMonth}.
+                    <h1 className="text-xl font-semibold tracking-tight text-zinc-900">Overview</h1>
+                    <p className="mt-0.5 text-xs text-zinc-500">
+                        Balances and monthly summary for {selectedMonth}
                     </p>
                 </div>
 
-                <div className="flex items-center gap-2">
-                    <button
-                        type="button"
-                        onClick={() => changeMonth(shiftMonth(selectedMonth, -1))}
-                        className="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                    >
-                        &larr; Prev
-                    </button>
-                    <input
-                        type="month"
-                        value={selectedMonth}
-                        onChange={(e) => changeMonth(e.target.value)}
-                        aria-label="Dashboard month"
-                        className="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-900 focus:border-emerald-600 focus:outline-none"
-                    />
-                    <button
-                        type="button"
-                        onClick={() => changeMonth(shiftMonth(selectedMonth, 1))}
-                        className="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                    >
-                        Next &rarr;
-                    </button>
+                <div className="flex items-center justify-between gap-2 sm:justify-end">
+                    <div className="inline-flex items-center rounded-xl border border-zinc-200/90 bg-white p-0.5">
+                        <button
+                            type="button"
+                            onClick={() => changeMonth(shiftMonth(selectedMonth, -1))}
+                            aria-label="Previous month"
+                            className="cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-medium text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 sm:py-1"
+                        >
+                            &lsaquo;
+                        </button>
+                        <input
+                            type="month"
+                            value={selectedMonth}
+                            onChange={(e) => changeMonth(e.target.value)}
+                            aria-label="Dashboard month"
+                            className="border-0 bg-transparent px-1.5 py-1 text-xs font-medium text-zinc-800 focus:outline-none sm:px-2"
+                        />
+                        <button
+                            type="button"
+                            onClick={() => changeMonth(shiftMonth(selectedMonth, 1))}
+                            aria-label="Next month"
+                            className="cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-medium text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 sm:py-1"
+                        >
+                            &rsaquo;
+                        </button>
+                    </div>
+
+                    {walletsCount > 0 && (
+                        <Link
+                            href="/transactions"
+                            className="shrink-0 rounded-xl bg-zinc-900 px-3.5 py-2 text-xs font-medium text-white transition hover:bg-zinc-800"
+                        >
+                            + Transaction
+                        </Link>
+                    )}
                 </div>
             </div>
 
             {currencySummaries.length === 0 ? (
-                <div className="mb-8 rounded-2xl border border-dashed border-emerald-300 bg-emerald-50/50 p-8 text-center">
-                    <h2 className="text-base font-semibold text-slate-900">Start tracking your finances</h2>
-                    <p className="mt-1 text-sm text-slate-600">
-                        Create your first wallet (MMK, USD, THB, SGD, or EUR) to see live balances and monthly income
-                        vs. expense analytics here.
+                <div className="mb-7 rounded-2xl border border-dashed border-zinc-300 bg-white p-8 text-center sm:p-10">
+                    <h2 className="text-sm font-semibold text-zinc-900">No wallets set up yet</h2>
+                    <p className="mx-auto mt-1 max-w-md text-xs text-zinc-500">
+                        Add your first wallet (MMK, USD, THB, SGD, or EUR) and a few categories to
+                        start tracking balances and monthly budgets.
                     </p>
-                    <div className="mt-4 flex justify-center gap-3">
+                    <div className="mt-5 flex flex-col justify-center gap-2.5 sm:flex-row">
                         <Link
                             href="/wallets"
-                            className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-emerald-700"
+                            className="rounded-xl bg-zinc-900 px-4 py-2.5 text-xs font-medium text-white hover:bg-zinc-800 sm:py-2"
                         >
-                            Create first wallet
+                            Add wallet
                         </Link>
                         <Link
                             href="/categories"
-                            className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                            className="rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 sm:py-2"
                         >
-                            Set up categories
+                            Add categories
                         </Link>
                     </div>
                 </div>
             ) : (
-                <section className="mb-8">
-                    <h2 className="mb-3 text-sm font-semibold tracking-wide text-slate-500 uppercase">
-                        Balances &amp; Monthly Cashflow ({selectedMonth})
-                    </h2>
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                        {currencySummaries.map((item) => {
-                            const incomeNum = Number(item.monthlyIncome) || 0;
-                            const expenseNum = Number(item.monthlyExpense) || 0;
-                            const maxFlow = Math.max(incomeNum, expenseNum, 1);
-                            const incomePct = Math.round((incomeNum / maxFlow) * 100);
-                            const expensePct = Math.round((expenseNum / maxFlow) * 100);
-                            const netNegative = item.monthlyNet.startsWith('-');
+                <section className="mb-6 grid grid-cols-1 gap-3.5 sm:mb-7 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+                    {currencySummaries.map((item) => {
+                        const netNegative = item.monthlyNet.startsWith('-');
 
-                            return (
-                                <div
-                                    key={item.currency}
-                                    className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs"
-                                >
-                                    <div>
-                                        <div className="flex items-center justify-between">
-                                            <span className="rounded-full bg-emerald-50 px-3 py-0.5 text-xs font-bold text-emerald-700">
-                                                {item.currency}
-                                            </span>
-                                            <span className="text-xs text-slate-500">
-                                                {item.walletsCount} {item.walletsCount === 1 ? 'wallet' : 'wallets'}
-                                            </span>
-                                        </div>
+                        return (
+                            <div
+                                key={item.currency}
+                                className="rounded-2xl border border-zinc-200/80 bg-white p-4 sm:p-5"
+                            >
+                                <div className="flex items-center justify-between">
+                                    <span className="rounded-md bg-zinc-100 px-2 py-0.5 text-[11px] font-semibold text-zinc-700">
+                                        {item.currency}
+                                    </span>
+                                    <Link
+                                        href="/wallets"
+                                        className="text-xs text-zinc-400 transition hover:text-zinc-700"
+                                    >
+                                        {item.walletsCount}{' '}
+                                        {item.walletsCount === 1 ? 'wallet' : 'wallets'} &rarr;
+                                    </Link>
+                                </div>
 
-                                        <p className="mt-4 text-xs font-medium tracking-wide text-slate-500 uppercase">
-                                            Total balance
-                                        </p>
-                                        <p className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">
-                                            {formatMoney(item.totalBalance, item.currency)}
+                                <p className="mt-3 text-xl font-semibold tracking-tight break-words text-zinc-900 tabular-nums sm:text-2xl">
+                                    {formatMoney(item.totalBalance, item.currency)}
+                                </p>
+
+                                <div className="mt-4 grid grid-cols-3 gap-2 border-t border-zinc-100 pt-3.5 text-xs">
+                                    <div className="min-w-0">
+                                        <p className="text-[11px] text-zinc-400">Income</p>
+                                        <p className="mt-0.5 truncate font-medium text-emerald-700 tabular-nums">
+                                            +{item.monthlyIncome}
                                         </p>
                                     </div>
-
-                                    <div className="mt-5 flex flex-col gap-2.5 border-t border-slate-100 pt-4 text-xs">
-                                        <div>
-                                            <div className="flex justify-between text-slate-600">
-                                                <span>Income</span>
-                                                <span className="font-semibold text-emerald-700">
-                                                    +{formatMoney(item.monthlyIncome, item.currency)}
-                                                </span>
-                                            </div>
-                                            <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-                                                <div
-                                                    className="h-full rounded-full bg-emerald-500"
-                                                    style={{ width: `${incomePct}%` }}
-                                                />
-                                            </div>
-                                        </div>
-
-                                        <div>
-                                            <div className="flex justify-between text-slate-600">
-                                                <span>Expense</span>
-                                                <span className="font-semibold text-rose-600">
-                                                    -{formatMoney(item.monthlyExpense, item.currency)}
-                                                </span>
-                                            </div>
-                                            <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-                                                <div
-                                                    className="h-full rounded-full bg-rose-500"
-                                                    style={{ width: `${expensePct}%` }}
-                                                />
-                                            </div>
-                                        </div>
-
-                                        <div className="mt-1 flex items-center justify-between border-t border-slate-100 pt-2">
-                                            <span className="font-medium text-slate-500">Monthly net</span>
-                                            <span
-                                                className={`font-semibold ${
-                                                    netNegative ? 'text-rose-600' : 'text-emerald-700'
-                                                }`}
-                                            >
-                                                {!netNegative && Number(item.monthlyNet) > 0 ? '+' : ''}
-                                                {formatMoney(item.monthlyNet, item.currency)}
-                                            </span>
-                                        </div>
+                                    <div className="min-w-0">
+                                        <p className="text-[11px] text-zinc-400">Expense</p>
+                                        <p className="mt-0.5 truncate font-medium text-rose-600 tabular-nums">
+                                            -{item.monthlyExpense}
+                                        </p>
+                                    </div>
+                                    <div className="min-w-0 text-right">
+                                        <p className="text-[11px] text-zinc-400">Net</p>
+                                        <p
+                                            className={`mt-0.5 truncate font-semibold tabular-nums ${
+                                                netNegative ? 'text-rose-600' : 'text-zinc-900'
+                                            }`}
+                                        >
+                                            {!netNegative && Number(item.monthlyNet) > 0 ? '+' : ''}
+                                            {item.monthlyNet}
+                                        </p>
                                     </div>
                                 </div>
-                            );
-                        })}
-                    </div>
+                            </div>
+                        );
+                    })}
                 </section>
             )}
 
-            <div className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
-                {quickStats.map((card) => (
-                    <Link
-                        key={card.label}
-                        href={card.href}
-                        className="block rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs transition hover:border-emerald-300 hover:shadow-sm"
-                    >
-                        <div className="flex items-center justify-between">
-                            <p className="text-xs font-medium text-slate-500">{card.label}</p>
-                            <span className="text-xs font-medium text-emerald-700">&rarr;</span>
-                        </div>
-                        <p className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-900">{card.value}</p>
-                    </Link>
-                ))}
-            </div>
-
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
+            <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-2">
+                <section className="rounded-2xl border border-zinc-200/80 bg-white p-4 sm:p-5">
                     <div className="flex items-center justify-between">
-                        <h2 className="text-base font-semibold text-slate-900">Budget Watch ({selectedMonth})</h2>
+                        <h2 className="text-sm font-semibold text-zinc-900">Monthly Budgets</h2>
                         <Link
                             href={`/budgets?month=${selectedMonth}`}
-                            className="text-xs font-semibold text-emerald-700 hover:text-emerald-800"
+                            className="text-xs font-medium text-zinc-500 transition hover:text-zinc-900"
                         >
-                            Manage budgets &rarr;
+                            Manage &rarr;
                         </Link>
                     </div>
 
                     {budgetSummaries.length === 0 ? (
-                        <p className="mt-6 text-xs text-slate-500">
-                            No monthly budgets configured for {selectedMonth}.
-                        </p>
+                        <div className="py-8 text-center sm:py-10">
+                            <p className="text-xs text-zinc-400">
+                                No budgets set for {selectedMonth}.
+                            </p>
+                            <Link
+                                href={`/budgets?month=${selectedMonth}`}
+                                className="mt-2 inline-block text-xs font-medium text-zinc-900 underline underline-offset-4"
+                            >
+                                Set a monthly budget
+                            </Link>
+                        </div>
                     ) : (
                         <ul className="mt-4 flex flex-col gap-4">
                             {budgetSummaries.map((b) => {
                                 const width = Math.min(Math.max(b.percentage, 0), 100);
                                 const barColor = b.isOverBudget
-                                    ? 'bg-rose-600'
+                                    ? 'bg-rose-500'
                                     : b.percentage >= 80
                                       ? 'bg-amber-500'
                                       : 'bg-emerald-500';
 
                                 return (
                                     <li key={b.id}>
-                                        <div className="flex items-center justify-between text-xs">
-                                            <div className="flex items-center gap-2">
+                                        <div className="flex items-center justify-between gap-2 text-xs">
+                                            <div className="flex min-w-0 items-center gap-2">
                                                 <span
-                                                    className="h-2.5 w-2.5 rounded-full"
+                                                    className="h-2 w-2 shrink-0 rounded-full"
                                                     style={{ backgroundColor: b.categoryColor }}
                                                 />
-                                                <span className="font-medium text-slate-900">{b.categoryName}</span>
-                                                <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-600">
+                                                <span className="truncate font-medium text-zinc-800">
+                                                    {b.categoryName}
+                                                </span>
+                                                <span className="shrink-0 text-[11px] text-zinc-400">
                                                     {b.currency}
                                                 </span>
                                             </div>
                                             <span
-                                                className={`font-semibold ${
-                                                    b.isOverBudget ? 'text-rose-600' : 'text-slate-700'
+                                                className={`shrink-0 font-medium tabular-nums ${
+                                                    b.isOverBudget
+                                                        ? 'text-rose-600'
+                                                        : 'text-zinc-600'
                                                 }`}
                                             >
-                                                {b.percentage.toFixed(1)}%
+                                                {b.percentage.toFixed(0)}%
                                             </span>
                                         </div>
 
-                                        <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                                        <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-zinc-100">
                                             <div
                                                 className={`h-full rounded-full ${barColor}`}
                                                 style={{ width: `${width}%` }}
                                             />
                                         </div>
 
-                                        <div className="mt-1 flex justify-between text-[11px] text-slate-500">
-                                            <span>
-                                                {formatMoney(b.spent, b.currency)} / {formatMoney(b.amount, b.currency)}
-                                            </span>
-                                            {b.isOverBudget && (
-                                                <span className="font-semibold text-rose-600">Over limit</span>
-                                            )}
-                                        </div>
+                                        <p className="mt-1 text-[11px] text-zinc-400 tabular-nums">
+                                            {formatMoney(b.spent, b.currency)} of{' '}
+                                            {formatMoney(b.amount, b.currency)}
+                                        </p>
                                     </li>
                                 );
                             })}
@@ -318,50 +275,50 @@ export default function Dashboard({
                     )}
                 </section>
 
-                <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
+                <section className="rounded-2xl border border-zinc-200/80 bg-white p-4 sm:p-5">
                     <div className="flex items-center justify-between">
-                        <h2 className="text-base font-semibold text-slate-900">Recent Transactions</h2>
+                        <h2 className="text-sm font-semibold text-zinc-900">Recent Activity</h2>
                         <Link
                             href="/transactions"
-                            className="text-xs font-semibold text-emerald-700 hover:text-emerald-800"
+                            className="text-xs font-medium text-zinc-500 transition hover:text-zinc-900"
                         >
                             View all &rarr;
                         </Link>
                     </div>
 
                     {recentTransactions.length === 0 ? (
-                        <p className="mt-6 text-xs text-slate-500">No transactions recorded yet.</p>
+                        <div className="py-8 text-center sm:py-10">
+                            <p className="text-xs text-zinc-400">No transactions recorded yet.</p>
+                        </div>
                     ) : (
-                        <ul className="mt-4 divide-y divide-slate-100">
+                        <ul className="mt-3 divide-y divide-zinc-100">
                             {recentTransactions.map((tx) => (
                                 <li
                                     key={tx.id}
-                                    className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
+                                    className="flex items-center justify-between gap-3 py-2.5 first:pt-1 last:pb-0"
                                 >
-                                    <div className="flex items-start gap-2.5">
+                                    <div className="flex min-w-0 items-center gap-2.5">
                                         <span
-                                            className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full"
+                                            className="h-2 w-2 shrink-0 rounded-full"
                                             style={{
-                                                backgroundColor: tx.categoryColor ?? '#94a3b8',
+                                                backgroundColor: tx.categoryColor ?? '#a1a1aa',
                                             }}
                                         />
-                                        <div>
-                                            <p className="text-xs font-medium text-slate-900">
-                                                {tx.categoryName ?? 'Uncategorized'}{' '}
-                                                <span className="font-normal text-slate-400">
-                                                    &bull; {tx.walletName}
-                                                </span>
+                                        <div className="min-w-0">
+                                            <p className="truncate text-xs font-medium text-zinc-800">
+                                                {tx.note || tx.categoryName || 'Uncategorized'}
                                             </p>
-                                            <p className="text-[11px] text-slate-500">
-                                                {tx.transactedOn}
-                                                {tx.note ? ` — ${tx.note}` : ''}
+                                            <p className="truncate text-[11px] text-zinc-400">
+                                                {tx.walletName} &bull; {tx.transactedOn}
                                             </p>
                                         </div>
                                     </div>
 
                                     <span
-                                        className={`shrink-0 text-xs font-semibold ${
-                                            tx.kind === 'income' ? 'text-emerald-700' : 'text-rose-600'
+                                        className={`shrink-0 text-xs font-semibold tabular-nums ${
+                                            tx.kind === 'income'
+                                                ? 'text-emerald-700'
+                                                : 'text-zinc-900'
                                         }`}
                                     >
                                         {tx.kind === 'income' ? '+' : '-'}

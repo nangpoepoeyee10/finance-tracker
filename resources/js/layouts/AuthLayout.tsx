@@ -15,18 +15,19 @@ export default function AuthLayout({ title, heading, subtitle, children }: AuthL
         <>
             <Head title={title} />
 
-            <div className="flex min-h-screen flex-col justify-center bg-slate-50 px-4 py-12 text-slate-900 sm:px-6 lg:px-8">
-                <div className="sm:mx-auto sm:w-full sm:max-w-md">
-                    <Link href="/" className="mx-auto flex w-fit items-center">
-                        <BrandLogo size="md" title="Personal Finance & Budget Tracker" />
-                    </Link>
+            <div className="flex min-h-dvh flex-col justify-center bg-[#FAFAFA] px-4 py-8 text-zinc-900 sm:py-12">
+                <div className="mx-auto w-full max-w-sm">
+                    <div className="flex flex-col items-center text-center">
+                        <Link href="/" className="inline-flex items-center">
+                            <BrandLogo size="md" showText={false} />
+                        </Link>
+                        <h1 className="mt-4 text-xl font-semibold tracking-tight text-zinc-900 sm:mt-5">
+                            {heading}
+                        </h1>
+                        <p className="mt-1 text-xs text-zinc-500">{subtitle}</p>
+                    </div>
 
-                    <h1 className="mt-6 text-center text-2xl font-semibold tracking-tight text-slate-900">{heading}</h1>
-                    <p className="mt-1.5 text-center text-sm text-slate-600">{subtitle}</p>
-                </div>
-
-                <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-                    <div className="rounded-2xl border border-slate-200/80 bg-white px-6 py-8 shadow-sm sm:px-8">
+                    <div className="mt-6 rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-2xs sm:mt-7 sm:p-7">
                         {children}
                     </div>
                 </div>

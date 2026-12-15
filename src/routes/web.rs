@@ -3,7 +3,9 @@ use laravel::http::middleware::Throttle;
 use laravel::prelude::*;
 use laravel::routing::resource;
 
-use crate::http::handlers::{budgets, categories, dashboard, registrations, sessions, transactions, wallets, welcome};
+use crate::http::handlers::{
+    budgets, categories, dashboard, registrations, sessions, transaction_exports, transactions, wallets, welcome,
+};
 
 pub fn routes(route: &mut Router) {
     route.get("/", welcome::show);
@@ -21,6 +23,8 @@ pub fn routes(route: &mut Router) {
     route.middleware(Authenticate).group(|route| {
         route.get("/dashboard", dashboard::show);
         route.post("/logout", sessions::destroy);
+
+        route.get("/transactions/export", transaction_exports::index);
 
         resource!(wallets::{index, store, update, destroy});
         resource!(categories::{index, store, update, destroy});

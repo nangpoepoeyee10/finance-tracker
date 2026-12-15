@@ -94,10 +94,10 @@ struct ActiveFilters {
     to: Option<String>,
 }
 
-pub async fn index(
-    Authenticated(user): Authenticated<User>,
-    Query(filters): Query<TransactionFilters>,
-) -> laravel::Result<Page> {
+pub(crate) fn filtered_query(
+    user_id: u64,
+    filters: &TransactionFilters,
+) -> (laravel::db::Builder<Transaction>, Option<String>) {
     let search_term = filters
         .search
         .as_deref()
@@ -106,7 +106,7 @@ pub async fn index(
         .map(str::to_owned);
 
     let mut query = Transaction::query()
-        .filter(Transaction::user_id.eq(user.id))
+        .filter(Transaction::user_id.eq(user_id))
         .with((Transaction::wallet, Transaction::category));
 
     if let Some(ref search) = search_term {
@@ -127,6 +127,15 @@ pub async fn index(
     if let Some(to) = filters.to {
         query = query.filter(Transaction::transacted_on.le(to));
     }
+
+    (query, search_term)
+}
+
+pub async fn index(
+    Authenticated(user): Authenticated<User>,
+    Query(filters): Query<TransactionFilters>,
+) -> laravel::Result<Page> {
+    let (query, search_term) = filtered_query(user.id, &filters);
 
     let transactions = query
         .order_by(Transaction::transacted_on.desc())

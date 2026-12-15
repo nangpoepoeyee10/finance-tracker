@@ -7,14 +7,17 @@ export default function Register() {
         <AuthLayout
             title="Create account"
             heading="Create your account"
-            subtitle="Start tracking multi-currency wallets, daily expenses, and monthly budgets."
+            subtitle="Track wallets, expenses, and monthly budgets in one place."
         >
-            <Form action="/register" method="post" className="flex flex-col gap-5">
+            <Form action="/register" method="post" className="flex flex-col gap-4">
                 {({ errors, processing }) => (
                     <>
                         <div>
-                            <label htmlFor="name" className="block text-sm font-medium text-slate-700">
-                                Full name
+                            <label
+                                htmlFor="name"
+                                className="block text-xs font-medium text-zinc-700"
+                            >
+                                Name
                             </label>
                             <input
                                 id="name"
@@ -24,14 +27,19 @@ export default function Register() {
                                 required
                                 autoFocus
                                 placeholder="Aung Kyaw"
-                                className="mt-1.5 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 shadow-2xs transition placeholder:text-slate-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 focus:outline-none"
+                                className="mt-1.5 block w-full rounded-xl border border-zinc-200 bg-zinc-50/40 px-3.5 py-2.5 text-base text-zinc-900 transition placeholder:text-zinc-400 focus:border-zinc-900 focus:bg-white focus:outline-none sm:py-2 sm:text-sm"
                             />
-                            {errors.name && <p className="mt-1.5 text-xs font-medium text-rose-600">{errors.name}</p>}
+                            {errors.name && (
+                                <p className="mt-1 text-xs text-rose-600">{errors.name}</p>
+                            )}
                         </div>
 
                         <div>
-                            <label htmlFor="email" className="block text-sm font-medium text-slate-700">
-                                Email address
+                            <label
+                                htmlFor="email"
+                                className="block text-xs font-medium text-zinc-700"
+                            >
+                                Email
                             </label>
                             <input
                                 id="email"
@@ -40,13 +48,18 @@ export default function Register() {
                                 autoComplete="email"
                                 required
                                 placeholder="you@example.com"
-                                className="mt-1.5 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 shadow-2xs transition placeholder:text-slate-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 focus:outline-none"
+                                className="mt-1.5 block w-full rounded-xl border border-zinc-200 bg-zinc-50/40 px-3.5 py-2.5 text-base text-zinc-900 transition placeholder:text-zinc-400 focus:border-zinc-900 focus:bg-white focus:outline-none sm:py-2 sm:text-sm"
                             />
-                            {errors.email && <p className="mt-1.5 text-xs font-medium text-rose-600">{errors.email}</p>}
+                            {errors.email && (
+                                <p className="mt-1 text-xs text-rose-600">{errors.email}</p>
+                            )}
                         </div>
 
                         <div>
-                            <label htmlFor="password" className="block text-sm font-medium text-slate-700">
+                            <label
+                                htmlFor="password"
+                                className="block text-xs font-medium text-zinc-700"
+                            >
                                 Password
                             </label>
                             <input
@@ -55,16 +68,19 @@ export default function Register() {
                                 type="password"
                                 autoComplete="new-password"
                                 required
-                                placeholder="At least 8 characters"
-                                className="mt-1.5 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 shadow-2xs transition placeholder:text-slate-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 focus:outline-none"
+                                placeholder="Min. 8 characters"
+                                className="mt-1.5 block w-full rounded-xl border border-zinc-200 bg-zinc-50/40 px-3.5 py-2.5 text-base text-zinc-900 transition placeholder:text-zinc-400 focus:border-zinc-900 focus:bg-white focus:outline-none sm:py-2 sm:text-sm"
                             />
                             {errors.password && (
-                                <p className="mt-1.5 text-xs font-medium text-rose-600">{errors.password}</p>
+                                <p className="mt-1 text-xs text-rose-600">{errors.password}</p>
                             )}
                         </div>
 
                         <div>
-                            <label htmlFor="password_confirmation" className="block text-sm font-medium text-slate-700">
+                            <label
+                                htmlFor="password_confirmation"
+                                className="block text-xs font-medium text-zinc-700"
+                            >
                                 Confirm password
                             </label>
                             <input
@@ -73,22 +89,25 @@ export default function Register() {
                                 type="password"
                                 autoComplete="new-password"
                                 required
-                                placeholder="Repeat your password"
-                                className="mt-1.5 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 shadow-2xs transition placeholder:text-slate-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 focus:outline-none"
+                                placeholder="Repeat password"
+                                className="mt-1.5 block w-full rounded-xl border border-zinc-200 bg-zinc-50/40 px-3.5 py-2.5 text-base text-zinc-900 transition placeholder:text-zinc-400 focus:border-zinc-900 focus:bg-white focus:outline-none sm:py-2 sm:text-sm"
                             />
                         </div>
 
                         <button
                             type="submit"
                             disabled={processing}
-                            className="cursor-pointer rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700 focus:ring-2 focus:ring-emerald-600/30 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                            className="mt-1 cursor-pointer rounded-xl bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60"
                         >
                             {processing ? 'Creating account...' : 'Create account'}
                         </button>
 
-                        <p className="text-center text-sm text-slate-600">
+                        <p className="pt-1 text-center text-xs text-zinc-500">
                             Already have an account?{' '}
-                            <Link href="/login" className="font-semibold text-emerald-700 hover:text-emerald-800">
+                            <Link
+                                href="/login"
+                                className="font-medium text-zinc-900 underline underline-offset-4"
+                            >
                                 Sign in
                             </Link>
                         </p>
