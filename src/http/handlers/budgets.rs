@@ -254,7 +254,7 @@ async fn validate_budget_target(
     Ok(())
 }
 
-fn parse_month_range(month_str: &str) -> Option<(Date, Date)> {
+pub(crate) fn parse_month_range(month_str: &str) -> Option<(Date, Date)> {
     let (year_s, month_s) = month_str.split_once('-')?;
     if year_s.len() != 4 || month_s.len() != 2 {
         return None;
