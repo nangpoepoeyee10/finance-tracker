@@ -17,6 +17,8 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
         { href: '/dashboard', label: 'Dashboard' },
         { href: '/wallets', label: 'Wallets' },
         { href: '/categories', label: 'Categories' },
+        { href: '/transactions', label: 'Transactions' },
+        { href: '/budgets', label: 'Budgets' },
     ];
 
     return (
@@ -25,9 +27,9 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
 
             <div className="min-h-screen bg-slate-50 text-slate-900">
                 <header className="border-b border-slate-200 bg-white">
-                    <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
-                        <div className="flex items-center gap-6 sm:gap-8">
-                            <Link href="/dashboard" className="flex items-center">
+                    <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+                        <div className="flex items-center gap-4 overflow-x-auto sm:gap-8">
+                            <Link href="/dashboard" className="flex shrink-0 items-center">
                                 <BrandLogo size="sm" title="Finance Tracker" hideTextOnMobile />
                             </Link>
 
@@ -39,7 +41,7 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                                         <Link
                                             key={item.href}
                                             href={item.href}
-                                            className={`rounded-lg px-3 py-1.5 font-medium transition ${
+                                            className={`shrink-0 rounded-lg px-3 py-1.5 font-medium transition ${
                                                 active
                                                     ? 'bg-emerald-50 text-emerald-700'
                                                     : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
@@ -49,16 +51,12 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                                         </Link>
                                     );
                                 })}
-                                <span className="hidden rounded-lg px-3 py-1.5 text-slate-400 md:inline">
-                                    Transactions
-                                </span>
-                                <span className="hidden rounded-lg px-3 py-1.5 text-slate-400 md:inline">Budgets</span>
                             </nav>
                         </div>
 
-                        <div className="flex items-center gap-4">
+                        <div className="flex shrink-0 items-center gap-4">
                             {user && (
-                                <div className="hidden text-right sm:block">
+                                <div className="hidden text-right md:block">
                                     <p className="text-sm font-medium text-slate-900">{user.name}</p>
                                     <p className="text-xs text-slate-500">{user.email}</p>
                                 </div>
