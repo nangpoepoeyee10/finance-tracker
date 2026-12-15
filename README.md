@@ -83,6 +83,26 @@ Financial software benefits directly from Rust's compile-time guarantees paired 
 
 > **Note on Test Databases:** Running `cargo test` uses `refresh_database()` in `src/testing.rs` against `TEST_DATABASE_URL` (`finance_tracker_test`), which automatically creates isolated numbered MySQL copies (such as `finance_tracker_test_1`, `finance_tracker_test_2`) so tests run in parallel inside rolled-back transactions without touching data in your main `finance_tracker` database.
 
+## Deployment (Railway / Docker)
+
+This repository includes a hardened multi-stage `Dockerfile` (non-root runtime user, automatic `migrate --force` on boot, and Railway `PORT` / `MYSQL_URL` / `RAILWAY_PUBLIC_DOMAIN` auto-detection):
+
+1. Create a new project on [Railway](https://railway.com) and add a **MySQL** database service.
+2. Deploy this repository (via **GitHub — Only select repositories** or `railway up` CLI).
+3. Configure environment variables on the app service:
+   ```ini
+   APP_NAME="Personal Finance & Budget Tracker"
+   APP_ENV=production
+   APP_DEBUG=false
+   APP_KEY=base64:...          # Generate with: cargo run -- key:generate --show
+   DATABASE_URL=${{MySQL.MYSQL_URL}}
+   SESSION_DRIVER=database
+   SESSION_ENCRYPT=true
+   CACHE_STORE=database
+   QUEUE_CONNECTION=database
+   ```
+4. Generate a public domain under **Settings -> Networking -> Generate Domain**.
+
 ## License
 
 Open-sourced software licensed under the [MIT license](LICENSE.md).
