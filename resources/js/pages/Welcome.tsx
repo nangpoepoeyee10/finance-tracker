@@ -1,5 +1,6 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 
+import BrandLogo from '../components/BrandLogo';
 import type { SharedProps } from '../types';
 
 interface WelcomeProps {
@@ -17,12 +18,7 @@ export default function Welcome({ laravelVersion }: WelcomeProps) {
             <div className="flex min-h-screen flex-col justify-between bg-slate-50 text-slate-900">
                 <header className="border-b border-slate-200/80 bg-white">
                     <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
-                        <div className="flex items-center gap-2.5 text-sm font-semibold tracking-tight">
-                            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-sm font-bold text-white">
-                                ₣
-                            </span>
-                            <span>Personal Finance &amp; Budget Tracker</span>
-                        </div>
+                        <BrandLogo size="sm" title="Personal Finance & Budget Tracker" />
 
                         <div className="flex items-center gap-3 text-sm">
                             {user ? (
